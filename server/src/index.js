@@ -731,7 +731,78 @@ io.on("connection", socket => {
     }
   });
 });
-const port=process.env.PORT||5000;
-mongoose.connect(process.env.MONGODB_URI||"mongodb://127.0.0.1:27017/emergency_dispatch")
-.then(()=>server.listen(port,()=>console.log(`API + Socket.IO running on ${port}`)))
-.catch(err=>{console.error("MongoDB connection failed:",err.message);process.exit(1);});
+// CREATE DEMO CUSTOMER AND TECHNICIAN ACCOUNTS
+async function seedDemoAccounts() {
+  // Demo Customer
+  let customer = await User.findOne({
+    email: "demo.customer@example.com"
+  });
+
+  if (!customer) {
+    customer = await User.create({
+      name: "Demo Customer",
+      email: "demo.customer@example.com",
+      phone: "9000000001",
+      password: await bcrypt.hash("Customer@123", 12),
+      role: "customer"
+    });
+
+    console.log("Demo Customer account created");
+  }
+
+  // Demo Technician
+  let technician = await User.findOne({
+    email: "demo.technician@example.com"
+  });
+
+  if (!technician) {
+    technician = await User.create({
+      name: "Demo Technician",
+      email: "demo.technician@example.com",
+      phone: "9000000002",
+      password: await bcrypt.hash("Technician@123", 12),
+      role: "technician",
+      skills: ["Plumbing"],
+      available: false
+    });
+
+    console.log("Demo Technician account created");
+  }
+
+  // Add a sample service for the demo technician
+  const existingService = await TechnicianService.findOne({
+    technician: technician._id,
+    serviceName: "General Plumbing Repair"
+  });
+
+  if (!existingService) {
+    await TechnicianService.create({
+      technician: technician._id,
+      serviceName: "General Plumbing Repair",
+      category: "Plumbing",
+      description: "General plumbing repair and maintenance",
+      labourCharge: 500,
+      serviceType: "custom",
+      isActive: true
+    });
+
+    console.log("Demo Technician service created");
+  }
+}
+
+const port = process.env.PORT || 5000;
+
+mongoose.connect(
+  process.env.MONGODB_URI || "mongodb://127.0.0.1:27017/emergency_dispatch"
+)
+.then(async () => {
+  await seedDemoAccounts();
+
+  server.listen(port, () => {
+    console.log(`API + Socket.IO running on ${port}`);
+  });
+})
+.catch(err => {
+  console.error("MongoDB connection failed:", err.message);
+  process.exit(1);
+});

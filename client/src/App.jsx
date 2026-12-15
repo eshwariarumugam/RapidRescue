@@ -413,8 +413,11 @@ function Login(){
         <Field label="Email" type="email" value={form.email}
           onChange={v=>set({...form,email:v})}/>
 
-        <Field label="Password" type="password" value={form.password}
-          onChange={v=>set({...form,password:v})}/>
+        <PasswordField
+  label="Password"
+  value={form.password}
+  onChange={v => set({...form, password:v})}
+/>
 
         {err&&<p className="error">{err}</p>}
 
@@ -487,11 +490,11 @@ function Register(){
         <Field label="Phone" value={f.phone}
           onChange={v=>S({...f,phone:v})}/>
 
-        <Field label="Password (minimum 8 characters)"
-          type="password"
-          value={f.password}
-          onChange={v=>S({...f,password:v})}/>
-
+        <PasswordField
+  label="Password (minimum 8 characters)"
+  value={f.password}
+  onChange={v => S({...f, password:v})}
+/>
         <label>
           Account type
           <select
@@ -542,6 +545,43 @@ function Register(){
 }
 function AuthCard({title,sub,children}){return <div className="authwrap"><div className="authcard"><h2>{title}</h2><p className="muted">{sub}</p>{children}</div></div>}
 function Field({label,value,onChange,type="text",required=true}){return <label className="field">{label}<input required={required} type={type} value={value} onChange={e=>onChange(e.target.value)}/></label>}
+function PasswordField({ label, value, onChange }) {
+  const [show, setShow] = useState(false);
+
+  return (
+    <label className="field">
+      {label}
+
+      <div style={{ position: "relative" }}>
+        <input
+          required
+          type={show ? "text" : "password"}
+          value={value}
+          onChange={e => onChange(e.target.value)}
+          style={{ paddingRight: "45px" }}
+        />
+
+        <button
+          type="button"
+          onClick={() => setShow(!show)}
+          aria-label={show ? "Hide password" : "Show password"}
+          style={{
+            position: "absolute",
+            right: "10px",
+            top: "50%",
+            transform: "translateY(-50%)",
+            border: "none",
+            background: "transparent",
+            cursor: "pointer",
+            fontSize: "18px"
+          }}
+        >
+          {show ? "🙈" : "👁️"}
+        </button>
+      </div>
+    </label>
+  );
+}
 function LocationPicker({ location, onLocationChange }) {
   return (
     <div style={{ marginTop: "16px" }}>
