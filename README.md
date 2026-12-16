@@ -1,63 +1,178 @@
 # RapidRescue — Emergency Home Services Auto-Dispatch System
 
-A full-stack MERN-style project for emergency plumbing, electrical, AC and appliance service requests. It includes Customer, Technician and Admin roles, JWT authentication, automatic skill-and-distance dispatch, technician availability/location updates, live status updates with Socket.IO, OpenStreetMap display, request history and operational metrics.
+RapidRescue is a full-stack MERN application that connects customers with nearby home service technicians for emergency plumbing, electrical, AC repair and appliance repair.
+
+The application supports Customer, Technician and Admin roles, JWT authentication, automatic technician dispatch based on skills and distance, technician availability, GPS location, Socket.IO updates, service history, invoice generation and administrative analytics.
+
+## Technologies Used
+
+- Frontend: React, Vite, CSS
+- Backend: Node.js, Express.js
+- Database: MongoDB Atlas, Mongoose
+- Authentication: JWT and bcrypt
+- Real-time communication: Socket.IO
+- Maps: Leaflet and OpenStreetMap
+- Location: Browser Geolocation API and OpenStreetMap Nominatim
 
 ## Requirements
-- Node.js 18+
-- MongoDB local installation or MongoDB Atlas database
-- Internet connection for OpenStreetMap tiles and Google Fonts
 
-## Run locally
+- Node.js 18 or later
+- MongoDB Atlas account or local MongoDB installation
+- Git
+- Internet connection
 
-1. Install Node.js and MongoDB.
-2. In the project root, install the root helper:
-   ```bash
-   npm install
-   ```
-3. Create `server/.env` by copying `server/.env.example`, then set `MONGODB_URI` and a long random `JWT_SECRET`.
-4. Install dependencies:
-   ```bash
-   npm install --prefix server
-   npm install --prefix client
-   ```
-5. Start backend and frontend from the root:
-   ```bash
-   npm run dev
-   ```
-6. Open `http://localhost:5173`. API health check: `http://localhost:5000/api/health`.
+## Run Locally
 
-## First-time setup / roles
-- Register a Customer account from the UI.
-- Register a Technician account and select one or more skills.
-- A technician must open the Technician desk, allow location access, and save availability as Online.
-- To create an Admin, register a normal account first, then promote that user directly in MongoDB:
-  ```js
-  use emergency_dispatch
-  db.users.updateOne({ email: "admin@example.com" }, { $set: { role: "admin" } })
-  ```
-  Sign out and sign in again so the JWT contains the admin role.
+1. Clone the repository.
+2. Open the project folder in VS Code.
+3. Install root dependencies:
 
-## Test the dispatch workflow
-1. Register a technician with the same service skill as the customer request.
-2. In the technician desk, capture GPS location and switch Online.
-3. Register/sign in as a customer, raise a request in the same service category, enter the address, and capture GPS (or enter latitude/longitude).
-4. The server finds available technicians with the matching skill, calculates straight-line distance using the Haversine formula, filters to a 50 km radius and assigns the nearest technician. ETA is an estimate based on a 25 km/h average speed.
-5. The technician accepts, travels, starts work and completes the request. Customer history updates in real time.
-6. Admin can monitor workforce, active requests, retry unassigned dispatch and view analytics/history.
+   `npm install`
 
-## Important implementation notes
-- The dispatch algorithm is functional and uses current stored technician coordinates, skill match, availability and a configurable 50 km radius. It uses Haversine distance, not a paid road-routing API. ETA is an estimate and does not account for live traffic.
-- OpenStreetMap is used for map tiles. The current map view displays the customer request location; live technician position updates are stored and broadcast through Socket.IO, but continuous moving-marker playback and turn-by-turn routing are not implemented in this Phase 1 starter.
-- GPS requires browser permission and HTTPS when deployed (localhost is also permitted). If GPS is unavailable, enter valid coordinates manually.
-- Socket.IO broadcasts job updates to connected clients. The client refreshes request lists on updates.
-- This is a student project/MVP starter, not a production emergency-response service. Do not use it for real emergency dispatch without security review, monitoring, reliable routing/notification infrastructure, privacy controls and operational procedures.
+4. Create a `.env` file inside the `server` folder using `server/.env.example` as a reference.
+5. Configure the environment variables:
+
+   - `PORT`
+   - `MONGODB_URI`
+   - `JWT_SECRET`
+   - `CLIENT_URL`
+
+6. Install backend dependencies:
+
+   `npm install --prefix server`
+
+7. Install frontend dependencies:
+
+   `npm install --prefix client`
+
+8. Start both applications:
+
+   `npm run dev`
+
+9. Open the application:
+
+   `http://localhost:5173`
+
+Backend health check:
+
+   `http://localhost:5000/api/health`
+
+## User Roles
+
+### 1. Customer
+- Register and log in.
+- Select a service category.
+- Describe the home service problem.
+- Detect GPS location and provide the service address.
+- Submit service requests.
+- View technician assignment and request status.
+- Track service progress.
+- View completed services and final invoices.
+
+### 2. Technician
+- Register and log in.
+- Select service skills.
+- Set availability and share GPS location.
+- Add services and their fixed labour charges.
+- Receive automatically assigned requests.
+- Accept assigned jobs.
+- Update job progress.
+- Record actual working time and parts used.
+- Complete jobs and generate final invoices.
+
+### 3. Admin
+- Monitor customers and technicians.
+- View service requests.
+- Monitor workforce availability.
+- Retry dispatch for unassigned requests.
+- View service history and revenue analytics.
+
+## Automatic Dispatch System
+
+RapidRescue automatically assigns requests using:
+
+1. Technician availability.
+2. Matching service category and technician skills.
+3. Valid technician GPS coordinates.
+4. Distance between customer and technician.
+
+The system uses the Haversine formula to calculate straight-line distance, filters technicians within a 50 km radius and selects the nearest suitable technician.
+
+Estimated travel time is calculated using an assumed average speed of 25 km/h. It is an estimate, not a live traffic prediction.
+
+## Billing System
+
+The final invoice is generated when the technician completes the job.
+
+The calculation includes:
+
+- Labour charge: Fixed price of the selected service configured by the technician.
+- Travel charge: ₹10 per kilometre, with a minimum charge of ₹50.
+- Parts charge: Quantity multiplied by unit price for each part used.
+- Platform fee: ₹0.
+
+**Final Bill = Labour Charge + Travel Charge + Parts Charge + Platform Fee**
+
+Actual working hours and minutes are recorded in the invoice for transparency. They do not change the fixed labour charge.
+
+Customers can view finalized invoices in their service history.
+
+## Demo Login Credentials
+
+Use these accounts for application evaluation.
+
+**Demo Customer**
+
+- Email: `demo.customer@example.com`
+- Password: `Customer@123`
+
+**Demo Technician**
+
+- Email: `demo.technician@example.com`
+- Password: `Technician@123`
+
+The demo technician must enable location access and switch their availability to Online before testing automatic dispatch.
+
+Normal customer and technician registration is also supported.
 
 ## Deployment
-- Deploy `server` as a Node web service (start command `npm start`, root directory `server` if the platform supports monorepos).
-- Set `MONGODB_URI`, `JWT_SECRET`, `CLIENT_URL` and `PORT` (usually supplied by the host).
-- Build `client` with `npm run build` and deploy `client/dist` as a static site.
-- Set `VITE_SOCKET_URL` to the deployed backend URL if the frontend and backend are on different domains. Configure the backend `CLIENT_URL` to the frontend URL.
-- Use MongoDB Atlas network access and a database user with least-privilege permissions. Never commit `.env` files.
 
-## Main pages
-Home, Login, Registration, Customer Emergency Request, Customer Service History, Technician Desk, Admin Dashboard, Admin Service History and Profile Management.
+The application uses separate hosting for the frontend and backend.
+
+- Database: MongoDB Atlas
+- Backend: Render Web Service
+- Frontend: Vercel
+
+Configure the backend environment variables:
+
+- `MONGODB_URI`
+- `JWT_SECRET`
+- `CLIENT_URL`
+- `PORT`
+
+Configure the frontend API and Socket.IO URLs to point to the deployed backend.
+
+Never commit `.env` files, database passwords or secret keys to GitHub.
+
+## Important Notes
+
+- GPS access requires browser permission and HTTPS when deployed.
+- Automatic dispatch uses stored GPS coordinates and skill matching.
+- Distance is calculated using the Haversine formula, not road distance.
+- ETA is an estimate and does not account for live traffic.
+- OpenStreetMap provides map tiles.
+- RapidRescue is a student project and MVP, not a production emergency-response service.
+
+## Main Pages
+
+- Home
+- Login and Registration
+- Customer Emergency Request
+- Customer Service History
+- Technician Dashboard
+- Technician Availability
+- Technician Services
+- Assigned Jobs
+- Admin Dashboard
+- Admin Service History
+- Profile Management
