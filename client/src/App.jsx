@@ -3,7 +3,9 @@ import{Routes,Route,Link,Navigate,useNavigate}from"react-router-dom";
 import{io}from"socket.io-client";
 import{MapContainer,TileLayer,Marker,Popup}from"react-leaflet";
 import L from"leaflet";
-const API="/api",Auth=createContext(null),SOCKET=io(import.meta.env.VITE_SOCKET_URL||"http://localhost:5000",{autoConnect:true});
+const API = import.meta.env.VITE_API_URL || "/api";
+const Auth = createContext(null);
+const SOCKET = io(import.meta.env.VITE_SOCKET_URL || "http://localhost:5000");
 const icon=L.icon({iconUrl:"https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png",shadowUrl:"https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png",iconSize:[25,41],iconAnchor:[12,41]});
 async function api(path,token,opts={}){const r=await fetch(API+path,{...opts,headers:{"Content-Type":"application/json",...(token?{Authorization:`Bearer ${token}`}:{}) ,...(opts.headers||{})}});const d=await r.json();if(!r.ok)throw Error(d.message||"Something went wrong");return d}
 function AuthProvider({children}) {
