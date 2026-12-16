@@ -1,178 +1,313 @@
-# RapidRescue — Emergency Home Services Auto-Dispatch System
+# ⚡ RapidRescue — Emergency Home Services Auto-Dispatch System
 
-RapidRescue is a full-stack MERN application that connects customers with nearby home service technicians for emergency plumbing, electrical, AC repair and appliance repair.
+RapidRescue is a full-stack MERN application designed to connect customers with nearby home service technicians. Customers can submit emergency plumbing, electrical, AC repair, and appliance repair requests. The system automatically identifies and assigns the nearest available technician based on service category, skills, availability, and GPS location.
 
-The application supports Customer, Technician and Admin roles, JWT authentication, automatic technician dispatch based on skills and distance, technician availability, GPS location, Socket.IO updates, service history, invoice generation and administrative analytics.
+## ✨ Key Features
 
-## Technologies Used
+- Separate Customer and Technician experiences.
+- Secure authentication using JWT and bcrypt.
+- Automatic technician assignment based on skills and distance.
+- GPS-based customer and technician locations.
+- Technician availability management.
+- Real-time request and status updates using Socket.IO.
+- Service management with technician-defined labour charges.
+- Job progress tracking.
+- Automatic final invoice generation.
+- Customer service history.
+- Interactive maps using Leaflet and OpenStreetMap.
 
-- Frontend: React, Vite, CSS
-- Backend: Node.js, Express.js
-- Database: MongoDB Atlas, Mongoose
-- Authentication: JWT and bcrypt
-- Real-time communication: Socket.IO
-- Maps: Leaflet and OpenStreetMap
-- Location: Browser Geolocation API and OpenStreetMap Nominatim
+## 🛠️ Technologies Used
 
-## Requirements
+| Area | Technologies |
+|---|---|
+| Frontend | React, Vite, CSS |
+| Backend | Node.js, Express.js |
+| Database | MongoDB Atlas, Mongoose |
+| Authentication | JWT, bcrypt |
+| Real-time communication | Socket.IO |
+| Maps | Leaflet, OpenStreetMap |
+| Location | Browser Geolocation API, OpenStreetMap Nominatim |
+| Version Control | Git, GitHub |
 
-- Node.js 18 or later
-- MongoDB Atlas account or local MongoDB installation
-- Git
-- Internet connection
+## 📁 Project Structure
 
-## Run Locally
+```text
+RapidRescue/
+│
+├── client/
+│   ├── src/
+│   │   ├── App.jsx
+│   │   ├── main.jsx
+│   │   └── style.css
+│   ├── index.html
+│   ├── package.json
+│   └── vite.config.js
+│
+├── server/
+│   ├── src/
+│   │   ├── data/
+│   │   │   └── serviceCatalog.js
+│   │   ├── index.js
+│   │   └── models.js
+│   ├── .env
+│   ├── .env.example
+│   └── package.json
+│
+├── .gitignore
+├── package.json
+├── package-lock.json
+└── README.md
+```
 
-1. Clone the repository.
-2. Open the project folder in VS Code.
-3. Install root dependencies:
+## ⚙️ Requirements
 
-   `npm install`
+Before running the application, make sure you have:
 
-4. Create a `.env` file inside the `server` folder using `server/.env.example` as a reference.
-5. Configure the environment variables:
+- Node.js 18 or later.
+- npm.
+- A MongoDB Atlas account or local MongoDB installation.
+- Git.
+- An internet connection for map tiles and location services.
 
-   - `PORT`
-   - `MONGODB_URI`
-   - `JWT_SECRET`
-   - `CLIENT_URL`
+## 🚀 Installation and Local Setup
 
-6. Install backend dependencies:
+### 1. Clone the Repository
 
-   `npm install --prefix server`
+```bash
+git clone https://github.com/eshwariarumugam/RapidRescue.git
+```
 
-7. Install frontend dependencies:
+### 2. Open the Project
 
-   `npm install --prefix client`
+```bash
+cd RapidRescue
+```
 
-8. Start both applications:
+### 3. Install Root Dependencies
 
-   `npm run dev`
+```bash
+npm install
+```
 
-9. Open the application:
+### 4. Install Backend Dependencies
 
-   `http://localhost:5173`
+```bash
+npm install --prefix server
+```
+
+### 5. Install Frontend Dependencies
+
+```bash
+npm install --prefix client
+```
+
+### 6. Configure Environment Variables
+
+Create a `.env` file inside the `server` folder.
+
+Use `server/.env.example` as a reference and configure:
+
+```env
+PORT=5000
+MONGODB_URI=your_mongodb_atlas_connection_string
+JWT_SECRET=your_long_random_secret_key
+CLIENT_URL=http://localhost:5173
+```
+
+Replace the MongoDB connection string and JWT secret with your own values.
+
+**Important:** Never upload your actual `.env` file, database password, or secret key to GitHub.
+
+### 7. Start the Application
+
+From the project root, run:
+
+```bash
+npm run dev
+```
+
+This starts both the backend and frontend.
+
+### 8. Open the Application
+
+Frontend:
+
+```text
+http://localhost:5173
+```
 
 Backend health check:
 
-   `http://localhost:5000/api/health`
+```text
+http://localhost:5000/api/health
+```
 
-## User Roles
+## 👥 User Roles and Features
 
 ### 1. Customer
+
+Customers can:
+
 - Register and log in.
-- Select a service category.
-- Describe the home service problem.
-- Detect GPS location and provide the service address.
+- Select a home service category.
+- Describe their service problem.
+- Detect their GPS location.
+- Provide a service address.
 - Submit service requests.
-- View technician assignment and request status.
-- Track service progress.
-- View completed services and final invoices.
+- Receive automatic technician assignments.
+- View request status and service progress.
+- View completed services and final invoices in service history.
 
 ### 2. Technician
+
+Technicians can:
+
 - Register and log in.
-- Select service skills.
-- Set availability and share GPS location.
-- Add services and their fixed labour charges.
-- Receive automatically assigned requests.
+- Select their service skills.
+- Set their availability to Online or Offline.
+- Detect and update their GPS location.
+- Add and manage services.
+- Set fixed labour charges for their services.
+- Receive automatically assigned customer requests.
 - Accept assigned jobs.
 - Update job progress.
-- Record actual working time and parts used.
+- Record actual working hours and minutes.
+- Add parts used during the repair.
 - Complete jobs and generate final invoices.
 
-### 3. Admin
-- Monitor customers and technicians.
-- View service requests.
-- Monitor workforce availability.
-- Retry dispatch for unassigned requests.
-- View service history and revenue analytics.
+## ⚡ Automatic Technician Dispatch
 
-## Automatic Dispatch System
+RapidRescue uses an automatic dispatch algorithm to find a suitable technician for each customer request.
 
-RapidRescue automatically assigns requests using:
+The dispatch process considers:
 
 1. Technician availability.
 2. Matching service category and technician skills.
 3. Valid technician GPS coordinates.
-4. Distance between customer and technician.
+4. Distance between the customer and technician.
 
-The system uses the Haversine formula to calculate straight-line distance, filters technicians within a 50 km radius and selects the nearest suitable technician.
+### Dispatch Process
 
-Estimated travel time is calculated using an assumed average speed of 25 km/h. It is an estimate, not a live traffic prediction.
+1. The customer selects a service category and describes the problem.
+2. The customer provides their service location.
+3. The system searches for available technicians with matching skills.
+4. It calculates the distance between the customer and each eligible technician using the Haversine formula.
+5. Technicians outside the 50 km service radius are excluded.
+6. The nearest suitable technician is automatically assigned.
+7. The technician receives the request and can accept the job.
 
-## Billing System
+### Distance and ETA Calculation
 
-The final invoice is generated when the technician completes the job.
+- Maximum dispatch radius: 50 km.
+- Distance calculation: Haversine formula.
+- Estimated average speed: 25 km/h.
+- ETA is calculated using the estimated distance and average speed.
 
-The calculation includes:
+**Note:** Distance represents straight-line distance, not actual road distance. ETA is an estimate and does not account for live traffic.
 
-- Labour charge: Fixed price of the selected service configured by the technician.
-- Travel charge: ₹10 per kilometre, with a minimum charge of ₹50.
-- Parts charge: Quantity multiplied by unit price for each part used.
-- Platform fee: ₹0.
+## 💰 Billing and Invoice Generation
 
-**Final Bill = Labour Charge + Travel Charge + Parts Charge + Platform Fee**
+RapidRescue generates the final invoice when the technician completes a job.
 
-Actual working hours and minutes are recorded in the invoice for transparency. They do not change the fixed labour charge.
+The final bill includes:
 
-Customers can view finalized invoices in their service history.
+| Charge | Calculation |
+|---|---|
+| Labour Charge | Fixed price of the selected service |
+| Travel Charge | ₹10 per km, minimum ₹50 |
+| Parts Charge | Quantity × Unit Price |
+| Platform Fee | ₹0 |
 
-## Demo Login Credentials
+### Final Bill Formula
 
-Use these accounts for application evaluation.
+```text
+Final Bill = Labour Charge + Travel Charge + Parts Charge + Platform Fee
+```
 
-**Demo Customer**
+### Important Billing Rules
 
-- Email: `demo.customer@example.com`
-- Password: `Customer@123`
+- Technicians configure fixed labour charges for their services.
+- The selected service's fixed labour charge is used in the final invoice.
+- Actual working hours and minutes are recorded for transparency.
+- Actual working time does not change the fixed labour charge.
+- Parts charges are calculated using quantity and unit price.
+- The finalized invoice is available in the customer's service history.
 
-**Demo Technician**
+## 🔐 Demo Login Credentials
 
-- Email: `demo.technician@example.com`
-- Password: `Technician@123`
+The following demo accounts are provided for application evaluation.
 
-The demo technician must enable location access and switch their availability to Online before testing automatic dispatch.
+### Demo Customer
+
+```text
+Email: demo.customer@example.com
+Password: Customer@123
+```
+
+### Demo Technician
+
+```text
+Email: demo.technician@example.com
+Password: Technician@123
+```
+
+**Before testing automatic dispatch:**
+
+1. Log in using the Demo Technician account.
+2. Allow browser location access.
+3. Detect and save the technician's GPS location.
+4. Switch availability to Online.
+5. Log in using the Demo Customer account.
+6. Submit a request in the matching service category.
+
+The demo technician is initially Offline. They must be switched Online before testing automatic assignment.
 
 Normal customer and technician registration is also supported.
 
-## Deployment
+## 🌐 Deployment
 
-The application uses separate hosting for the frontend and backend.
+RapidRescue is designed to use separate hosting services for its frontend, backend, and database.
 
-- Database: MongoDB Atlas
-- Backend: Render Web Service
-- Frontend: Vercel
+| Component | Hosting Service |
+|---|---|
+| Frontend | Vercel |
+| Backend | Render |
+| Database | MongoDB Atlas |
 
-Configure the backend environment variables:
+### Backend Environment Variables
 
+Configure the following variables in the backend hosting platform:
+
+- `PORT`
 - `MONGODB_URI`
 - `JWT_SECRET`
 - `CLIENT_URL`
-- `PORT`
 
-Configure the frontend API and Socket.IO URLs to point to the deployed backend.
+### Frontend Environment Variables
 
-Never commit `.env` files, database passwords or secret keys to GitHub.
+Configure the deployed backend URLs for:
 
-## Important Notes
+- `VITE_API_URL`
+- `VITE_SOCKET_URL`
 
-- GPS access requires browser permission and HTTPS when deployed.
-- Automatic dispatch uses stored GPS coordinates and skill matching.
-- Distance is calculated using the Haversine formula, not road distance.
-- ETA is an estimate and does not account for live traffic.
-- OpenStreetMap provides map tiles.
+Make sure the frontend API and Socket.IO URLs point to the deployed backend.
+
+GPS access requires HTTPS when deployed.
+
+## ⚠️ Important Notes and Limitations
+
+- Browser permission is required for GPS location access.
+- OpenStreetMap provides the map tiles.
+- OpenStreetMap Nominatim is used for reverse geocoding.
+- Automatic dispatch uses technician skills, availability, and stored GPS coordinates.
+- Distance is calculated using the Haversine formula.
+- ETA is an estimate, not a live traffic prediction.
 - RapidRescue is a student project and MVP, not a production emergency-response service.
 
-## Main Pages
+## 📄 Project Purpose
 
-- Home
-- Login and Registration
-- Customer Emergency Request
-- Customer Service History
-- Technician Dashboard
-- Technician Availability
-- Technician Services
-- Assigned Jobs
-- Admin Dashboard
-- Admin Service History
-- Profile Management
+RapidRescue demonstrates how a location-based home service platform can automate technician assignment, manage service requests, track job progress, and generate transparent final invoices through a full-stack web application.
+
+---
+
+**Developed as a full-stack internship project.**
